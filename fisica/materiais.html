@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@WendellCruzeiro - Materiais de Apoio</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕵🏼‍♂️%3C/text%3E%3C/svg%3E">
+
+    <style>
+        /* --- ESTILIZAÇÃO ESTILO GOOGLE CHROME (DARK MODE) --- */
+        :root {
+            --chrome-bg: #202124;
+            --chrome-tab-active: #35363a;
+            --chrome-toolbar: #35363a;
+            --chrome-border: #3c4043;
+            --accent: #8ab4f8;
+            --accent-hover: #aecbfa;
+            --text-main: #e8eaed;
+            --text-sub: #9aa0a6;
+            --bg-table-header: #2d2e31;
+            --bg-table-row-even: #242528;
+        }
+
+        body {
+            margin: 0;
+            font-family: Roboto, Arial, sans-serif;
+            background-color: var(--chrome-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Barra superior de Abas (Chrome Top) */
+        #chrome-header {
+            background-color: var(--chrome-bg);
+            padding: 8px 8px 0 8px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            user-select: none;
+            border-bottom: 1px solid var(--chrome-border);
+            flex-shrink: 0;
+        }
+
+        .chrome-tab {
+            background-color: transparent;
+            color: var(--text-sub);
+            padding: 8px 24px;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            border-bottom: none;
+            max-width: 180px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transition: background 0.2s;
+        }
+
+        .chrome-tab:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .chrome-tab.active {
+            background-color: var(--chrome-tab-active);
+            border-color: var(--chrome-border);
+            color: var(--text-main);
+            font-weight: 500;
+            z-index: 2;
+            margin-bottom: -1px;
+        }
+
+        /* Barra de Ferramentas / Pesquisa */
+        #chrome-toolbar {
+            background-color: var(--chrome-toolbar);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--chrome-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .search-bar {
+            flex: 1;
+            background-color: var(--chrome-bg);
+            border: 1px solid var(--chrome-border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+        }
+
+        /* Área de Conteúdo Principal */
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 30px);
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        /* Tabela de Materiais Personalizada */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--chrome-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: justify;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--bg-table-header);
+            color: var(--text-main);
+            font-weight: bold;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--chrome-border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--chrome-border);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--bg-table-row-even);
+        }
+
+        tr:hover {
+            background-color: rgba(138, 180, 248, 0.04);
+        }
+
+        /* Estilização dos Links/Botões da Tabela */
+        .cell-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .cell-btn:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        /* Estado Vazio */
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="chrome-header">
+        <a href="index.html" class="chrome-tab">Anotações</a>
+        <a href="materiais.html" class="chrome-tab active">Materiais</a>
+        <a href="livros.html" class="chrome-tab">📚 Livros</a>
+    </div>
+
+    <div id="chrome-toolbar">
+        <input type="text" id="search-input" class="search-bar" placeholder="🔍 Filtrar por conteúdo ou palavra-chave..." oninput="filterMaterials()">
+    </div>
+
+    <div id="main-content">
+        <div class="page-title">📁 Tabela de Materiais de Apoio</div>
+        <div class="page-subtitle">Consulte o conteúdo programático, explicações em vídeo e referências visuais de estudo.</div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Conteúdo</th>
+                        <th style="width: 45%;">Resumo / Enunciado</th>
+                        <th style="width: 17%;">Vídeo Explicativo</th>
+                        <th style="width: 18%;">Imagem / Esquema</th>
+                    </tr>
+                </thead>
+                <tbody id="materials-table-body">
+                    </tbody>
+            </table>
+            <div id="no-data-msg" class="no-results" style="display: none;">Nenhum material correspondente encontrado.</div>
+        </div>
+    </div>
+
+    <script>
+        let allMaterials = []; // Guardará a lista completa vinda do materiais.json
+
+        // Carrega o arquivo JSON externo
+        async function loadMaterials() {
+            const tbody = document.getElementById('materials-table-body');
+            try {
+                const response = await fetch('materiais.json');
+                if (!response.ok) throw new Error("Erro ao carregar materiais.json");
+                
+                allMaterials = await response.json();
+                renderTable(allMaterials);
+            } catch (error) {
+                console.error(error);
+                tbody.innerHTML = `<tr><td colspan="4" style="color: #dc3545; text-align: center;">Erro ao carregar a lista de materiais. Certifique-se de carregar a página por um servidor local (Live Server) e de que o arquivo 'materiais.json' está criado.</td></tr>`;
+            }
+        }
+
+        // Reconstrói as linhas da tabela dinamicamente
+        function renderTable(list) {
+            const tbody = document.getElementById('materials-table-body');
+            const noDataMsg = document.getElementById('no-data-msg');
+            tbody.innerHTML = ''; 
+
+            if (list.length === 0) {
+                noDataMsg.style.display = 'block';
+                return;
+            } else {
+                noDataMsg.style.display = 'none';
+            }
+
+            list.forEach(item => {
+                const tr = document.createElement('tr');
+
+                // Configura link do vídeo
+                const videoCell = item.videoExplicativo 
+                    ? `<a href="${item.videoExplicativo}" target="_blank" class="cell-btn"> Assistir Vídeo</a>` 
+                    : `<span style="color: var(--text-sub);">Não disponível</span>`;
+
+                // Configura link da imagem
+                const imageCell = item.imagemEsquema 
+                    ? `<a href="${item.imagemEsquema}" target="_blank" class="cell-btn"> Ver Imagem</a>` 
+                    : `<span style="color: var(--text-sub);">Não disponível</span>`;
+
+                tr.innerHTML = `
+                    <td style="font-weight: bold; color: var(--text-main);">${item.conteudo}</td>
+                    <td style="color: var(--text-sub);">${item.resumoEnunciado}</td>
+                    <td>${videoCell}</td>
+                    <td>${imageCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Filtro em tempo real conectado à barra de pesquisa
+        function filterMaterials() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            
+            const filtered = allMaterials.filter(item => {
+                return item.conteudo.toLowerCase().includes(query) || 
+                       item.resumoEnunciado.toLowerCase().includes(query);
+            });
+
+            renderTable(filtered);
+        }
+
+        // Inicializa ao abrir a página
+        window.onload = loadMaterials;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@WendellCruzeiro</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕵🏼‍♂️%3C/text%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsmind@0.5.4/style/jsmind.css" />
+    <script src="https://cdn.jsdelivr.net/npm/jsmind@0.5.4/js/jsmind.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsmind@0.5.4/js/jsmind.draggable.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    
+    <style>
+        /* --- ESTILIZAÇÃO ESTILO GOOGLE CHROME --- */
+        :root {
+            --chrome-bg: #dee1e6;
+            --chrome-tab-active: #ffffff;
+            --chrome-toolbar: #ffffff;
+            --chrome-border: #cacdd1;
+            --accent: #1a73e8;
+            --text-main: #3c4043;
+            --bg-sidebar: #f8f9fa;
+        }
+
+        .dark-mode {
+            --chrome-bg: #202124;
+            --chrome-tab-active: #35363a;
+            --chrome-toolbar: #35363a;
+            --chrome-border: #3c4043;
+            --accent: #8ab4f8;
+            --text-main: #e8eaed;
+            --bg-sidebar: #292a2d;
+        }
+
+        .sepia-mode {
+            --chrome-bg: #e4dcd3;
+            --chrome-tab-active: #f4ecd8;
+            --chrome-toolbar: #f4ecd8;
+            --chrome-border: #d4ccb3;
+            --accent: #b85c00;
+            --text-main: #433422;
+            --bg-sidebar: #ebdcb9;
+        }
+
+        body {
+            margin: 0;
+            font-family: Roboto, Arial, sans-serif;
+            background-color: var(--chrome-bg);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Barra superior de Abas (Chrome Top) */
+        #chrome-header {
+            background-color: var(--chrome-bg);
+            padding: 8px 8px 0 8px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            user-select: none;
+            border-bottom: 1px solid var(--chrome-border);
+        }
+
+        .chrome-tab {
+            background-color: transparent;
+            color: var(--text-main);
+            padding: 8px 24px;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            border-bottom: none;
+            max-width: 180px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .chrome-tab.active {
+            background-color: var(--chrome-tab-active);
+            border-color: var(--chrome-border);
+            font-weight: 500;
+            z-index: 2;
+            margin-bottom: -1px;
+        }
+
+        /* Título e Subtítulo originais da página inicial */
+        #map-header {
+            padding: 15px;
+            background: var(--chrome-tab-active);
+            border-bottom: 1px solid var(--chrome-border);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .map-input {
+            border: none;
+            background: transparent;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+        }
+
+        .map-input-sub {
+            font-size: 14px;
+            font-weight: normal;
+            color: gray;
+        }
+
+        /* Área de Conteúdo Inteira */
+        #container {
+            display: flex;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--chrome-tab-active);
+        }
+
+        #main-content {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #mindmap {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Menu de Contexto Customizado */
+        #context-menu {
+            display: none;
+            position: absolute;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--chrome-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            padding: 6px 0;
+            min-width: 190px;
+            font-size: 13px;
+        }
+        #context-menu button {
+            width: 100%;
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 8px 14px;
+            cursor: pointer;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #context-menu button:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+        #context-menu .divider {
+            height: 1px;
+            background-color: var(--chrome-border);
+            margin: 4px 0;
+        }
+        
+        .menu-theme-row {
+            display: flex;
+            justify-content: space-around;
+            padding: 4px 8px;
+            background-color: rgba(0,0,0,0.02);
+        }
+        .menu-theme-row button {
+            width: auto !important;
+            padding: 6px 12px !important;
+            border-radius: 4px;
+            border: 1px solid var(--chrome-border) !important;
+        }
+
+        /* Camada de Itens Flutuantes */
+        #overlay-layer { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none; z-index: 5; }
+        .draggable-item { position: absolute; pointer-events: auto; background: var(--bg-sidebar); border: 1px solid var(--chrome-border); border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display:flex; flex-direction:column; overflow:hidden; }
+        .widget-drag-handle { background: rgba(0,0,0,0.05); padding: 4px 8px; cursor: move; font-size: 10px; display: flex; justify-content: space-between; user-select: none; }
+        .widget-close-btn { background: none; border:none; cursor: pointer; color: red; font-weight: bold; }
+        
+        .note-content { padding: 8px; min-height: 40px; outline: none; }
+        .custom-table { border-collapse: collapse; margin: 4px; }
+        .custom-table td { border: 1px solid var(--chrome-border); padding: 5px; min-width: 40px; height: 20px; outline: none; }
+        #status { display: none; position: fixed; bottom: 20px; right: 20px; padding: 8px 16px; border-radius: 20px; color: white; font-size: 12px; z-index: 99999; }
+        #hover-palette { display:none; position: absolute; gap: 4px; background: var(--bg-sidebar); border: 1px solid var(--chrome-border); padding: 4px; border-radius: 6px; z-index: 9999; }
+        .color-swatch { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; border: 1px solid rgba(0,0,0,0.2); }
+        
+        /* --- ARQUITETURA DE JANELAS FLUTUANTES DINÂMICAS MULTI-JANELAS --- */
+        .browser-window {
+            position: absolute;
+            width: 440px;
+            height: 300px;
+            background: #000;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border: 1px solid var(--chrome-border);
+            resize: both;
+            min-width: 260px;
+            min-height: 150px;
+            pointer-events: auto;
+        }
+
+        .browser-window.pdf-type {
+            width: 520px;
+            height: 600px;
+            background: var(--chrome-tab-active);
+        }
+
+        .browser-titlebar {
+            background: #e0e2e5;
+            color: #333;
+            padding: 6px 10px;
+            cursor: move;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            border-bottom: 1px solid var(--chrome-border);
+        }
+        .dark-mode .browser-titlebar { background: #2d2e31; color: #eee; }
+        
+        .browser-titlebar span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .browser-controls {
+            display: flex;
+            gap: 6px;
+        }
+        .browser-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: bold;
+            color: transparent;
+        }
+        .browser-btn:hover { color: rgba(0,0,0,0.6); }
+        .browser-close { background: #ff5f56; }
+        .browser-minimize { background: #ffbd2e; }
+        .browser-maximize { background: #27c93f; }
+        
+        .browser-content-area { flex: 1; width: 100%; height: 100%; background: #000; border: none; }
+        .browser-window.pdf-type .browser-content-area { background: var(--chrome-tab-active); }
+        
+        /* Estilos dos Widgets rápidos */
+        .widget-clock, .widget-stopwatch, .widget-calculator, .widget-question { padding: 8px; font-size: 14px; text-align: center; }
+        .time-display, .calc-display { font-size: 20px; font-weight: bold; margin: 4px 0; }
+        
+        .timer-presets { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
+        .btn-preset { padding: 3px 8px; font-size: 11px; cursor: pointer; background: rgba(0,0,0,0.05); border: 1px solid var(--chrome-border); border-radius: 3px; color: var(--text-main); }
+        .btn-preset:hover { background: rgba(0,0,0,0.1); }
+
+        .calc-buttons, .kb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
+        .kb-grid { grid-template-columns: repeat(6, 1fr); }
+        .calc-btn, .kb-btn, .btn-control { padding: 6px; cursor: pointer; border: 1px solid var(--chrome-border); background: var(--bg-sidebar); color: var(--text-main); border-radius: 4px; }
+        .q-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+        .q-input { width: 50px; text-align: center; }
+        .gameCanvas { background: #000; display: block; margin: 0 auto; }
+    </style>
+</head>
+
+<body class="dark-mode">
+
+    <div id="chrome-header">
+        <a href="index.html" class="chrome-tab active">Anotações</a>
+        <a href="materiais.html" class="chrome-tab">Materiais</a>
+        <a href="livros.html" class="chrome-tab">Livros / listas</a>
+    </div>
+
+    <div id="container">
+        <div id="main-content">
+            <div id="map-header">
+                <input type="text" class="map-input" id="map-subject" value="🕵🏼 @WendellCruzeiro" placeholder="🕵🏼‍♂️ @WendellCruzeiro">
+                <input type="text" class="map-input map-input-sub" id="map-topic" value="🕵🏼‍♂️ @WendellCruzeiro" placeholder="🕵🏼‍♂️ @WendellCruzeiro">
+            </div>
+
+            <div id="mindmap"></div>
+            <div id="overlay-layer" onclick="deselectAll()"></div>
+        </div>
+    </div>
+
+    <div id="status"></div>
+    <div id="hover-palette"></div>
+    <div id="context-menu"></div>
+    
+    <input type="file" id="globalProjectFileInput" accept=".json" onchange="loadFile(this)" style="display: none;">
+    <input type="file" id="globalPdfFileInput" accept=".pdf" onchange="loadPdfFile(this)" style="display: none;">
+
+    <script>
+        // --- MOTOR DE CONVERSÃO MATEMÁTICA ---
+        function humanToLatex(text) {
+            if (!text) return text;
+            let original = text;
+            const replacements = {
+                'pi': '\\pi', 'theta': '\\theta', 'alpha': '\\alpha', 'delta': '\\Delta',
+                '<=': '\\le', '>=': '\\ge', '!=': '\\neq', ' ap ': '\\approx ', ' x ': '\\times '
+            };
+            for (let key in replacements) {
+                let regex = new RegExp(key, 'g');
+                text = text.replace(regex, replacements[key]);
+            }
+            text = text.replace(/raiz\((.*?)\)/gi, "\\sqrt{$1}");
+            text = text.replace(/log\((.*?)\)/gi, "\\log($1)");
+            text = text.replace(/(\b\w+)\/(\w+\b)/g, "\\frac{$1}{$2}");
+            text = text.replace(/(\w+)\^(\w+)/g, "$1^{$2}");
+
+            if (text !== original && !text.includes('$')) {
+                return `$ ${text} $`;
+            }
+            return text;
+        }
+
+        function handleInputFocus(el) {
+            if (el.dataset.raw) { el.innerText = el.dataset.raw; el.dataset.editing = "true"; }
+        }
+
+        function handleInputBlur(el) {
+            let rawText = el.innerText;
+            el.dataset.raw = rawText;
+            el.dataset.editing = "false";
+            let latexText = humanToLatex(rawText);
+            el.innerHTML = latexText;
+            renderAllMath();
+        }
+
+        // --- GESTÃO DE ESTADO GLOBAL ---
+        let jm = null;
+        let selectedWidget = null;
+        let activeTableCell = null;
+        let paletteTimeout;
+        let hoverNodeId = null;
+        let contextMenuX = 0;
+        let contextMenuY = 0;
+        
+        // Controle incremental para empilhamento inteligente de camadas de profundidade
+        let topZIndex = 2000;
+
+        // --- INICIALIZAÇÃO DO MAPA ---
+        function initMindMap() {
+            const options = {
+                container: 'mindmap',
+                editable: true,
+                theme: 'dark', 
+                shortcut: { enable: false },
+                layout: { hspace: 50, vspace: 20, pspace: 13 },
+                view: { engine: 'canvas', draggable: true, line_width: 2, line_color: '#555' }
+            };
+            jm = new jsMind(options);
+            const initialData = { "meta": { "name": "Mapa" }, "format": "node_tree", "data": { "id": "root", "topic": "🕵🏼 @WendellCruzeiro", "isroot": true } };
+            jm.show(initialData);
+
+            initPalette();
+            initHoverLogic();
+            initContextMenu();
+
+            const observer = new MutationObserver(function (mutations) {
+                const shouldRender = mutations.some(m => m.target.nodeType === 1 && !m.target.closest('.katex'));
+                if (shouldRender) renderAllMath();
+            });
+            observer.observe(document.getElementById('mindmap'), { childList: true, subtree: true });
+        }
+
+        let renderDebounce;
+        function renderAllMath() {
+            clearTimeout(renderDebounce);
+            renderDebounce = setTimeout(() => {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+                if (jm) { jm.view.layout(); jm.view.show_lines(); }
+            }, 50);
+        }
+
+        function createOrAddNode() {
+            const sel = jm.get_selected_node();
+            const nodeid = 'n' + Date.now();
+            if (!sel) {
+                const root = jm.get_root();
+                if (root) { jm.add_node(root, nodeid, 'Tópico'); jm.select_node(nodeid); jm.begin_edit(nodeid); }
+            } else {
+                let added = sel.isroot ? jm.add_node(sel, nodeid, 'Tópico') : jm.insert_node_after(sel, nodeid, 'Tópico');
+                if (added) { jm.select_node(nodeid); jm.begin_edit(nodeid); }
+            }
+        }
+
+        function addChildNode() {
+            const sel = jm.get_selected_node();
+            if (sel) {
+                const nodeid = 'n' + Date.now();
+                jm.add_node(sel, nodeid, 'Subtópico');
+                jm.expand_node(sel);
+                jm.select_node(nodeid); jm.begin_edit(nodeid);
+            }
+        }
+
+        function deleteItem() {
+            if (selectedWidget) {
+                if (confirm('Apagar este item?')) { selectedWidget.remove(); selectedWidget = null; }
+            } else {
+                const sel = jm.get_selected_node();
+                if (sel && !sel.isroot) jm.remove_node(sel);
+            }
+        }
+
+        // --- MENU DE CONTEXTO ---
+        function initContextMenu() {
+            const menu = document.getElementById('context-menu');
+            document.getElementById('main-content').addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                contextMenuX = e.pageX;
+                contextMenuY = e.pageY;
+
+                const targetNode = e.target.closest('jmnode');
+                if (targetNode) jm.select_node(targetNode.getAttribute('nodeid'));
+
+                let html = '';
+                
+                html += `<div class="menu-theme-row">
+                            <button onclick="setTheme('light')" style="background:#fff; color:#000;">𖤓</button>
+                            <button onclick="setTheme('sepia')" style="background:#ebdcb9; color:#433422;">𓇼</button>
+                            <button onclick="setTheme('dark')" style="background:#222; color:#fff;">☾</button>
+                         </div>`;
+                html += `<div class="divider"></div>`;
+
+                html += `<button onclick="addNote('Nota', contextMenuX, contextMenuY)">📝 Notas</button>`;
+                html += `<button onclick="addTable(contextMenuX, contextMenuY)">▦ Tabelas</button>`;
+                html += `<button onclick="addQuestionWidget(contextMenuX, contextMenuY)">☑ Questões</button>`;
+                html += `<button onclick="addClock(contextMenuX, contextMenuY)">🕐 Relógio</button>`;
+                html += `<button onclick="addStopwatch(contextMenuX, contextMenuY)">⏱️ Cronômetro</button>`;
+                html += `<button onclick="addCalculator(contextMenuX, contextMenuY)">🧮 Calculadora</button>`;
+                html += `<button onclick="addPhysicsKeyboard(contextMenuX, contextMenuY)">⚛ Física</button>`;
+                html += `<button onclick="addEmojiKeyboard(contextMenuX, contextMenuY)">∯ Química/Matemática</button>`;
+                html += `<button onclick="addSnakeGame(contextMenuX, contextMenuY)">🐍 Snake</button>`;
+                
+                html += `<div class="divider"></div>`;
+                html += `<button onclick="document.getElementById('globalPdfFileInput').click()">📄 Importar Material (PDF)</button>`;
+                html += `<button onclick="promptUserForUrl()">🔗 Carregar Vídeo URL</button>`;
+                html += `<button onclick="exportToPDF()">📄 Exportar Tela PDF</button>`;
+                html += `<button onclick="document.getElementById('globalProjectFileInput').click()">📁 ABRIR PROJETO</button>`;
+                html += `<button onclick="saveProject()" style="font-weight: bold; color: var(--accent);">💾 SALVAR PROJETO</button>`;
+
+                if (targetNode || selectedWidget) {
+                    html += `<div class="divider"></div>`;
+                    html += `<button onclick="deleteItem()" style="color:#dc3545;">🗑️ Excluir Elemento</button>`;
+                }
+
+                menu.innerHTML = html;
+                menu.style.display = 'block';
+                menu.style.left = e.pageX + 'px';
+                menu.style.top = e.pageY + 'px';
+            });
+            document.addEventListener('click', (e) => { if (!e.target.closest('#context-menu')) hideContextMenu(); });
+        }
+        function hideContextMenu() { document.getElementById('context-menu').style.display = 'none'; }
+        
+        // --- GERADOR COMPLETO DE JANELAS FLUTUANTES DINÂMICAS E MÚLTIPLAS ---
+        function createDynamicBrowserWindow(title, type) {
+            const win = document.createElement('div');
+            win.className = `browser-window ${type}-type`;
+            
+            // Define o local de spawn base escalonado para evitar sobreposição total perfeita
+            const openWindowsCount = document.querySelectorAll('.browser-window').length;
+            const offset = openWindowsCount * 25;
+            
+            let baseLeft = contextMenuX > 10 ? contextMenuX - 20 : 150;
+            let baseTop = contextMenuY > 10 ? contextMenuY - 20 : 150;
+            
+            win.style.left = (baseLeft + offset) + 'px';
+            win.style.top = (baseTop + offset) + 'px';
+            win.style.zIndex = ++topZIndex;
+            
+            win.innerHTML = `
+                <div class="browser-titlebar">
+                    <span>${title}</span>
+                    <div class="browser-controls">
+                        <button class="browser-btn browser-minimize" title="Minimizar">—</button>
+                        <button class="browser-btn browser-maximize" title="Maximizar">⤢</button>
+                        <button class="browser-btn browser-close" title="Fechar">✕</button>
+                    </div>
+                </div>
+            `;
+            
+            // Focar janela trazendo-a para o topo z-index sob clique interno
+            win.addEventListener('mousedown', () => { win.style.zIndex = ++topZIndex; });
+            
+            const btnMin = win.querySelector('.browser-minimize');
+            const btnMax = win.querySelector('.browser-maximize');
+            const btnClose = win.querySelector('.browser-close');
+            
+            let isWinMinimized = false;
+            let isWinMaximized = false;
+            let oldStyle = {};
+            
+            btnMin.onclick = (e) => {
+                e.stopPropagation();
+                const contentArea = win.querySelector('.browser-content-area');
+                if (!isWinMinimized) {
+                    oldStyle.height = win.style.height;
+                    win.style.height = '35px';
+                    if (contentArea) contentArea.style.display = 'none';
+                    win.style.resize = 'none';
+                    isWinMinimized = true;
+                } else {
+                    win.style.height = oldStyle.height || (type === 'pdf' ? '600px' : '300px');
+                    if (contentArea) contentArea.style.display = 'block';
+                    win.style.resize = 'both';
+                    isWinMinimized = false;
+                }
+            };
+            
+            btnMax.onclick = (e) => {
+                e.stopPropagation();
+                if (!isWinMaximized) {
+                    oldStyle.width = win.style.width;
+                    oldStyle.height = win.style.height;
+                    oldStyle.top = win.style.top;
+                    oldStyle.left = win.style.left;
+                    
+                    win.style.top = '0px'; win.style.left = '0px';
+                    win.style.width = '100vw'; win.style.height = '100vh';
+                    win.style.resize = 'none';
+                    isWinMaximized = true;
+                } else {
+                    win.style.width = oldStyle.width || (type === 'pdf' ? '520px' : '440px');
+                    win.style.height = oldStyle.height || (type === 'pdf' ? '600px' : '300px');
+                    win.style.top = oldStyle.top || '150px';
+                    win.style.left = oldStyle.left || '150px';
+                    win.style.resize = 'both';
+                    isWinMaximized = false;
+                }
+            };
+            
+            btnClose.onclick = (e) => {
+                e.stopPropagation();
+                win.remove();
+            };
+            
+            // Controle nativo de Arrastar (Drag) acoplado à barra de título
+            const titlebar = win.querySelector('.browser-titlebar');
+            let isDragging = false, wX, wY, wLeft, wTop;
+            
+            titlebar.onmousedown = (e) => {
+                if (isWinMaximized || e.target.tagName === 'BUTTON') return;
+                isDragging = true;
+                win.style.zIndex = ++topZIndex;
+                wX = e.clientX; wY = e.clientY;
+                wLeft = win.offsetLeft; wTop = win.offsetTop;
+                
+                const onMouseMove = (ev) => {
+                    if (!isDragging) return;
+                    win.style.left = (wLeft + (ev.clientX - wX)) + 'px';
+                    win.style.top = (wTop + (ev.clientY - wY)) + 'px';
+                };
+                
+                const onMouseUp = () => {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                };
+                
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            };
+            
+            document.getElementById('overlay-layer').appendChild(win);
+            return win;
+        }
+
+        // --- MANIPULAÇÃO DINÂMICA DE PDF ---
+        function loadPdfFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const blobUrl = URL.createObjectURL(file);
+            const win = createDynamicBrowserWindow(`📄 Material: ${file.name}`, 'pdf');
+            
+            const iframe = document.createElement('iframe');
+            iframe.className = 'browser-content-area';
+            iframe.src = blobUrl;
+            
+            win.appendChild(iframe);
+            showStatus("Material PDF Carregado!");
+            input.value = ''; 
+        }
+
+        // --- MANIPULAÇÃO DINÂMICA DE VÍDEOS ---
+        function promptUserForUrl() {
+            const url = prompt("Insira a URL do vídeo do YouTube:", "https://www.youtube.com/watch?v=QDGsnD6IuFg");
+            if (url) loadVideoFromUrl(url);
+        }
+
+        function loadVideoFromUrl(src) {
+            let vid = src.includes('v=') ? src.split('v=')[1].split('&')[0] : (src.includes('embed/') ? src.split('embed/')[1].split('?')[0] : src.split('/').pop());
+            if (!vid) return;
+            
+            const win = createDynamicBrowserWindow(` Player do YouTube`, 'video');
+            
+            const iframe = document.createElement('iframe');
+            iframe.className = 'browser-content-area';
+            iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+            iframe.allow = "autoplay; encrypted-media";
+            
+            win.appendChild(iframe);
+            showStatus("Vídeo Carregado!");
+        }
+
+        async function exportToPDF() {
+            showStatus('A gerar PDF...');
+            const { jsPDF } = window.jspdf;
+            const openWindows = document.querySelectorAll('.browser-window');
+            openWindows.forEach(w => w.style.display = 'none');
+            
+            try {
+                const canvas = await html2canvas(document.getElementById('main-content'), { scale: 2, useCORS: true, logging: false });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF({ orientation: canvas.width > canvas.height ? 'l' : 'p', unit: 'px', format: [canvas.width, canvas.height] });
+                pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                pdf.save('meu-mapa-mental.pdf');
+                showStatus('PDF Exportado!');
+            } catch (e) { console.error(e); showStatus('Erro ao exportar PDF', '#dc3545'); }
+            openWindows.forEach(w => w.style.display = 'flex');
+        }
+
+        // --- ARQUITETURA DE WIDGETS FLUTUANTES ---
+        function createDraggable(type, x, y, w, h) {
+            const el = document.createElement('div'); el.className = 'draggable-item';
+            const rect = document.getElementById('main-content').getBoundingClientRect();
+            el.style.left = x ? (x - rect.left) + 'px' : '120px'; el.style.top = y ? (y - rect.top) + 'px' : '120px';
+            if (w) el.style.width = w; if (h) el.style.height = h;
+            const header = document.createElement('div'); header.className = 'widget-drag-handle'; header.innerHTML = `<span>@WendellCruzeiro</span>`;
+            const closeBtn = document.createElement('button'); closeBtn.innerHTML = '×'; closeBtn.className = 'widget-close-btn'; closeBtn.onclick = (e) => { e.stopPropagation(); el.remove(); };
+            header.appendChild(closeBtn); el.prepend(header);
+            header.onmousedown = function (e) { startDragItem(e, el); selectWidget(e, el); };
+            el.onclick = function (e) { selectWidget(e, el); }; el.onmouseenter = function () { showPalette(this); }; el.onmouseleave = function () { paletteTimeout = setTimeout(hidePalette, 400); };
+            return el;
+        }
+
+        function addNote(text = "Nota", x = null, y = null) {
+            const el = createDraggable('note', x, y); const content = document.createElement('div'); 
+            content.className = 'note-content'; content.contentEditable = true; content.innerText = text; content.dataset.raw = text;
+            content.onmousedown = (e) => e.stopPropagation(); content.onfocus = () => handleInputFocus(content); content.onblur = () => handleInputBlur(content);
+            el.appendChild(content); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el); handleInputBlur(content);
+        }
+
+        function addTable(x = null, y = null) {
+            const rows = parseInt(prompt("Linhas:", "2")) || 2, cols = parseInt(prompt("Colunas:", "2")) || 2;
+            const el = createDraggable('table', x, y, 'auto', 'auto'); const table = document.createElement('table'); table.className = 'custom-table';
+            for (let i = 0; i < rows; i++) {
+                const tr = document.createElement('tr');
+                for (let j = 0; j < cols; j++) {
+                    const td = document.createElement('td'); td.contentEditable = true;
+                    td.onclick = (e) => { e.stopPropagation(); activeTableCell = td; };
+                    td.onfocus = () => { activeTableCell = td; handleInputFocus(td); }; td.onblur = () => handleInputBlur(td);
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            el.appendChild(table); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addClock(x = null, y = null) {
+            const el = createDraggable('clock', x, y, '160px', '70px'); const container = document.createElement('div'); container.className = 'widget-clock';
+            container.innerHTML = `<div class="time-display">00:00:00</div>`; const display = container.querySelector('.time-display');
+            function update() { display.innerText = new Date().toLocaleTimeString('pt-BR'); } update(); const interval = setInterval(update, 1000); el.dataset.interval = interval;
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addStopwatch(x = null, y = null) {
+            const el = createDraggable('stopwatch', x, y, '240px', '140px'); const container = document.createElement('div'); container.className = 'widget-stopwatch';
+            container.innerHTML = `<div class="time-display">00:00:00</div><div class="stopwatch-controls"><button class="btn-control btn-play">▶</button> <button class="btn-control btn-reset">↺</button></div><div class="timer-presets"><button class="btn-preset">1h</button><button class="btn-preset">30m</button><button class="btn-preset">15m</button></div>`;
+            const display = container.querySelector('.time-display'), btnPlay = container.querySelector('.btn-play'), btnReset = container.querySelector('.btn-reset'), presets = container.querySelectorAll('.btn-preset');
+            let time = 0, interval = null, isRunning = false, isCountdown = false, targetTime = 0;
+            function format(ms) { return new Date(ms).toISOString().substr(11, 8); }
+            function toggle() {
+                if (isRunning) { clearInterval(interval); isRunning = false; btnPlay.innerText = '▶'; } else {
+                    if (isCountdown) { interval = setInterval(() => { const diff = targetTime - Date.now(); if (diff <= 0) { clearInterval(interval); isRunning = false; display.innerText = "00:00:00"; alert("Tempo esgotado!"); } else display.innerText = format(diff); }, 1000); } 
+                    else { const start = Date.now() - time; interval = setInterval(() => { time = Date.now() - start; display.innerText = format(time); }, 1000); }
+                    isRunning = true; btnPlay.innerText = '⏸'; el.dataset.interval = interval;
+                }
+            }
+            btnPlay.onclick = (e) => { e.stopPropagation(); toggle(); }; btnReset.onclick = (e) => { e.stopPropagation(); clearInterval(interval); isRunning = false; isCountdown = false; time = 0; display.innerText = "00:00:00"; btnPlay.innerText = '▶'; };
+            presets.forEach(b => { b.onclick = (e) => { e.stopPropagation(); clearInterval(interval); isRunning = false; isCountdown = true; let min = parseInt(b.innerText); targetTime = Date.now() + (b.innerText.includes('h') ? 60 : min) * 60 * 1000; display.innerText = format((b.innerText.includes('h') ? 60 : min) * 60 * 1000); toggle(); } });
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addCalculator(x = null, y = null) {
+            const el = createDraggable('calculator', x, y, '220px', '280px'); const container = document.createElement('div'); container.className = 'widget-calculator';
+            container.innerHTML = `<div class="calc-display">0</div><div class="calc-buttons"><button class="calc-btn">C</button><button class="calc-btn">÷</button><button class="calc-btn">×</button><button class="calc-btn">-</button><button class="calc-btn">7</button><button class="calc-btn">8</button><button class="calc-btn">9</button><button class="calc-btn">+</button><button class="calc-btn">4</button><button class="calc-btn">5</button><button class="calc-btn">6</button><button class="calc-btn">=</button><button class="calc-btn" style="grid-column: span 2;">0</button><button class="calc-btn">.</button></div>`;
+            const display = container.querySelector('.calc-display'); let cur = '0', op = null, prev = null, reset = false;
+            container.querySelector('.calc-buttons').onclick = (e) => { e.stopPropagation(); const txt = e.target.innerText; if (e.target.tagName !== 'BUTTON') return; if (txt === 'C') { cur = '0'; op = null; prev = null; } else if (/[0-9.]/.test(txt)) { if (cur === '0' || reset) { cur = txt; reset = false; } else cur += txt; } else if (txt === '=') { if (op && prev) { cur = String(eval(prev + op + cur)); op = null; prev = null; } } else { op = txt === '×' ? '*' : (txt === '÷' ? '/' : txt); prev = cur; reset = true; } display.innerText = cur.substring(0, 10); };
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addQuestionWidget(x = null, y = null, initialData = {c:0, e:0}) {
+            const el = createDraggable('question', x, y, '220px', '160px'); const container = document.createElement('div'); container.className = 'widget-question';
+            container.innerHTML = `<div class="q-row"><span>Certo</span><input type="number" class="q-input inp-c" value="${initialData.c}"><button class="calc-btn btn-c">+</button></div><div class="q-row"><span>Errado</span><input type="number" class="q-input inp-e" value="${initialData.e}"><button class="calc-btn btn-e">+</button></div><div class="q-res">Res: 0%</div>`;
+            const c = container.querySelector('.inp-c'), e = container.querySelector('.inp-e'), r = container.querySelector('.q-res');
+            function calc() { const vC = parseInt(c.value)||0, vE = parseInt(e.value)||0; r.innerText = `Res: ${vC+vE > 0 ? (((vC-vE)/(vC+vE))*100).toFixed(1) : 0}%`; }
+            container.querySelector('.btn-c').onclick=(ev)=>{ev.stopPropagation(); c.value=parseInt(c.value)+1; calc();}; container.querySelector('.btn-e').onclick=(ev)=>{ev.stopPropagation(); e.value=parseInt(e.value)+1; calc();}; c.oninput = calc; e.oninput = calc; el.getData=()=>({c:parseInt(c.value),e:parseInt(e.value)});
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el); calc();
+        }
+
+        function addPhysicsKeyboard(x = null, y = null) {
+            const el = createDraggable('physics', x, y, '260px', '220px'); const container = document.createElement('div'); container.className = 'kb-grid';
+            ["ℏ", "Φ", "λ", "ν", "Ω", "μ", "ρ", "σ", "ω", "Δ", "∇", "∂", "∫", "θ", "≈", "±", "∞", "√", "E⃗", "B⃗", "q⃗", "div", "rot", "h"].forEach(c => { const b = document.createElement('button'); b.className = 'kb-btn'; b.innerText = c; b.onclick=(e)=>{e.stopPropagation(); navigator.clipboard.writeText(c); showStatus('Copiado!');}; container.appendChild(b); });
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addEmojiKeyboard(x = null, y = null) {
+            const el = createDraggable('emoji', x, y, '260px', '220px'); const container = document.createElement('div'); container.className = 'kb-grid';
+            ["¬", "∧", "∨", "→", "↔", "∈", "∉", "⊂", "⊆", "∪", "∩", "∀", "∃", "≠", "≡", "∑", "∏", "α", "β", "γ", "δ", "ε", "π", "ψ"].forEach(c => { const b = document.createElement('button'); b.className = 'kb-btn'; b.innerText = c; b.onclick=(e)=>{e.stopPropagation(); navigator.clipboard.writeText(c); showStatus('Copiado!');}; container.appendChild(b); });
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        function addSnakeGame(x = null, y = null) {
+            const el = createDraggable('game', x, y, '260px', '280px'); const container = document.createElement('div'); el.dataset.kbType = 'game';
+            container.innerHTML = `<canvas class="gameCanvas" width="240" height="220"></canvas>`; const cv = container.querySelector('.gameCanvas'), ctx = cv.getContext('2d');
+            let snake = [{x:10,y:10}], dx=0, dy=0, food={x:15,y:15};
+            function run() {
+                snake.unshift({x: snake[0].x+dx, y:snake[0].y+dy}); if(snake[0].x===food.x && snake[0].y===food.y) { food={x:Math.floor(Math.random()*24), y:Math.floor(Math.random()*22)}; } else snake.pop();
+                if(snake[0].x<0||snake[0].x>=24||snake[0].y<0||snake[0].y>=22) { snake=[{x:10,y:10}]; dx=0; dy=0; }
+                ctx.fillStyle='#000'; ctx.fillRect(0,0,240,220); ctx.fillStyle='red'; snake.forEach(s=>ctx.fillRect(s.x*10,s.y*10,8,8)); ctx.fillStyle='green'; ctx.fillRect(food.x*10,food.y*10,8,8);
+            } const interval = setInterval(run, 150); el.dataset.interval = interval;
+            const kh = (e) => { if(selectedWidget!==el) return; if([37,38,39,40].includes(e.keyCode)) e.preventDefault(); if(e.keyCode===37&&dx===0){dx=-1;dy=0;} if(e.keyCode===38&&dy===0){dx=0;dy=-1;} if(e.keyCode===39&&dx===0){dx=1;dy=0;} if(e.keyCode===40&&dy===0){dx=0;dy=1;} };
+            document.addEventListener('keydown', kh); el.cleanup=()=>document.removeEventListener('keydown', kh);
+            el.appendChild(container); document.getElementById('overlay-layer').appendChild(el); selectWidget(null, el);
+        }
+
+        // --- MANIPULAÇÃO DE PALETAS, SELEÇÃO E DRAG NATIVE ---
+        function selectWidget(e, el) { if (e) e.stopPropagation(); document.querySelectorAll('.draggable-item').forEach(i => i.classList.remove('selected')); selectedWidget = el; el.classList.add('selected'); el.style.zIndex = ++topZIndex; jm.select_clear(); activeTableCell = null; }
+        function deselectAll() { document.querySelectorAll('.draggable-item').forEach(i => i.classList.remove('selected')); selectedWidget = null; hidePalette(); hideContextMenu(); }
+
+        let isDrag = false, dragEl = null, dX, dY, dL, dT;
+        function startDragItem(e, el) { if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return; e.preventDefault(); e.stopPropagation(); isDrag = true; dragEl = el; dX = e.clientX; dY = e.clientY; dL = el.offsetLeft; dT = el.offsetTop; document.addEventListener('mousemove', doDrag); document.addEventListener('mouseup', stopDrag); }
+        function doDrag(e) { if (!isDrag) return; dragEl.style.left = (dL + (e.clientX - dX)) + 'px'; dragEl.style.top = (dT + (e.clientY - dY)) + 'px'; }
+        function stopDrag() { isDrag = false; dragEl = null; document.removeEventListener('mousemove', doDrag); }
+
+        function initPalette() {
+            const p = document.getElementById('hover-palette'); const colors = ['#000000', '#ffffff', '#007bff', '#28a745', '#ffc107', '#e83e8c', '#dc3545'];
+            colors.forEach(c => { const d = document.createElement('div'); d.className = 'color-swatch'; d.style.background = c; d.onmousedown = (e) => { e.preventDefault(); e.stopPropagation(); applyColor(c); }; p.appendChild(d); });
+            p.onmouseenter = () => clearTimeout(paletteTimeout); p.onmouseleave = () => p.style.display = 'none';
+        }
+        function showPalette(el) { clearTimeout(paletteTimeout); const p = document.getElementById('hover-palette'); const r = el.getBoundingClientRect(); p.style.display = 'flex'; p.style.left = r.left + 'px'; p.style.top = (window.scrollY + r.top - 35) + 'px'; }
+        function hidePalette() { document.getElementById('hover-palette').style.display = 'none'; hoverNodeId = null; }
+        function initHoverLogic() { document.getElementById('mindmap').addEventListener('mouseover', e => { const t = e.target.closest('jmnode'); if (t) { hoverNodeId = t.getAttribute('nodeid'); selectedWidget = null; showPalette(t); } }); document.getElementById('mindmap').addEventListener('mouseout', e => { if (e.target.closest('jmnode')) paletteTimeout = setTimeout(hidePalette, 300); }); }
+        
+        function applyColor(c) {
+            const fg = (c === '#ffffff' || c === '#ffc107') ? '#000' : '#fff';
+            if (activeTableCell && document.contains(activeTableCell)) { activeTableCell.style.backgroundColor = c; activeTableCell.style.color = fg; return; }
+            if (selectedWidget) { if (selectedWidget.querySelector('.note-content')) { selectedWidget.style.backgroundColor = c; selectedWidget.querySelector('.note-content').style.color = fg; } } 
+            else if (hoverNodeId) { jm.set_node_color(hoverNodeId, c, fg); } hidePalette();
+        }
+
+        // --- SALVAR E ABRIR FLUXO DE PROJETOS ---
+        function saveProject() {
+            const data = { subject: document.getElementById('map-subject').value, topic: document.getElementById('map-topic').value, mindData: jm.get_data(), widgets: [] };
+            Array.from(document.getElementById('overlay-layer').children).forEach(w => {
+                if (w.classList.contains('browser-window')) return;
+                const item = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
+                if (w.querySelector('.note-content')) { item.type = 'note'; item.text = w.querySelector('.note-content').dataset.raw || w.querySelector('.note-content').innerText; }
+                else if (w.querySelector('table')) { item.type = 'table'; item.html = w.querySelector('table').outerHTML; }
+                else if (w.querySelector('.widget-clock')) { item.type = 'clock'; }
+                else if (w.querySelector('.widget-stopwatch')) { item.type = 'stopwatch'; }
+                else if (w.querySelector('.widget-calculator')) { item.type = 'calculator'; }
+                else if (w.getData) { item.type = 'question'; item.data = w.getData(); }
+                data.widgets.push(item);
+            });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" })); a.download = "projeto_chrome.json"; a.click(); showStatus('Salvo!');
+        }
+
+        function loadFile(input) {
+            const file = input.files[0]; if (!file) return;
+            const r = new FileReader(); r.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result); if (json.mindData) jm.show(json.mindData);
+                    document.getElementById('overlay-layer').innerHTML = '';
+                    if (json.widgets) {
+                        json.widgets.forEach(w => {
+                            if (w.type === 'note') addNote(w.text, parseFloat(w.left), parseFloat(w.top));
+                            else if (w.type === 'clock') addClock(parseFloat(w.left), parseFloat(w.top));
+                            else if (w.type === 'stopwatch') addStopwatch(parseFloat(w.left), parseFloat(w.top));
+                            else if (w.type === 'calculator') addCalculator(parseFloat(w.left), parseFloat(w.top));
+                            else if (w.type === 'question') addQuestionWidget(parseFloat(w.left), parseFloat(w.top), w.data);
+                        });
+                    }
+                    if (json.subject) document.getElementById('map-subject').value = json.subject;
+                    if (json.topic) document.getElementById('map-topic').value = json.topic;
+                    showStatus('Carregado!');
+                } catch (err) { showStatus('Erro ao ler JSON', '#dc3545'); }
+            }; r.readAsText(file);
+        }
+
+        function showStatus(m, c = '#28a745') { const s = document.getElementById('status'); s.innerText = m; s.style.background = c; s.style.display = 'block'; setTimeout(() => s.style.display = 'none', 3000); }
+        function setTheme(t) { document.body.className = t === 'dark' ? 'dark-mode' : (t === 'sepia' ? 'sepia-mode' : ''); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.isContentEditable) return;
+            if (e.key === 'Delete') deleteItem();
+            if (e.key === 'Enter') { e.preventDefault(); createOrAddNode(); }
+            if (e.key === 'Tab') { e.preventDefault(); addChildNode(); }
+        });
+
+        window.onload = function () { initMindMap(); }
+    </script>
+</body>
+
+</html>

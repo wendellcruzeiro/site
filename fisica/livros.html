@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@WendellCruzeiro - Biblioteca de Livros</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕵🏼‍♂️%3C/text%3E%3C/svg%3E">
+
+    <style>
+        /* --- ESTILIZAÇÃO ESTILO GOOGLE CHROME (DARK MODE PADRÃO) --- */
+        :root {
+            --chrome-bg: #202124;
+            --chrome-tab-active: #35363a;
+            --chrome-toolbar: #35363a;
+            --chrome-border: #3c4043;
+            --accent: #8ab4f8;
+            --accent-hover: #aecbfa;
+            --text-main: #e8eaed;
+            --text-sub: #9aa0a6;
+            --bg-card: #2d2e31;
+        }
+
+        body {
+            margin: 0;
+            font-family: Roboto, Arial, sans-serif;
+            background-color: var(--chrome-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Barra superior de Abas (Chrome Top) */
+        #chrome-header {
+            background-color: var(--chrome-bg);
+            padding: 8px 8px 0 8px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            user-select: none;
+            border-bottom: 1px solid var(--chrome-border);
+            flex-shrink: 0;
+        }
+
+        .chrome-tab {
+            background-color: transparent;
+            color: var(--text-sub);
+            padding: 8px 24px;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            border-bottom: none;
+            max-width: 180px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transition: background 0.2s;
+        }
+
+        .chrome-tab:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .chrome-tab.active {
+            background-color: var(--chrome-tab-active);
+            border-color: var(--chrome-border);
+            color: var(--text-main);
+            font-weight: 500;
+            z-index: 2;
+            margin-bottom: -1px;
+        }
+
+        /* Barra de Ferramentas / Pesquisa */
+        #chrome-toolbar {
+            background-color: var(--chrome-toolbar);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--chrome-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .search-bar {
+            flex: 1;
+            background-color: var(--chrome-bg);
+            border: 1px solid var(--chrome-border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+        }
+
+        /* Área de Conteúdo Principal */
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: calc(100% - 30px);
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        /* Grid de Livros */
+        #books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Card Individual do Livro */
+        .book-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--chrome-border);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .book-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+        }
+
+        .book-summary {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.5;
+            margin: 0 0 20px 0;
+            flex-grow: 1; /* Faz com que o resumo preencha o espaço para alinhar os botões */
+        }
+
+        .download-btn {
+            background-color: var(--accent);
+            color: #202124;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Estado Vazio (Nenhum resultado encontrado) */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4px 0;
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="chrome-header">
+        <a href="index.html" class="chrome-tab active">Anotações</a>
+        <a href="materiais.html" class="chrome-tab">Materiais</a>
+        <a href="livros.html" class="chrome-tab">Livros / listas</a>
+    </div>
+
+    <div id="chrome-toolbar">
+        <input type="text" id="search-input" class="search-bar" placeholder="🔍 Pesquisar por título ou palavra-chave..." oninput="filterBooks()">
+    </div>
+
+    <div id="main-content">
+        <div class="page-title">📚 Biblioteca de Downloads</div>
+        <div class="page-subtitle">Acesse e baixe os materiais de estudo em PDF disponíveis.</div>
+
+        <div id="books-grid">
+            </div>
+    </div>
+
+    <script>
+        let allBooks = []; // Armazenará a lista completa vinda do JSON
+
+        // Função que lê o arquivo livros.json
+        async function loadBooks() {
+            const grid = document.getElementById('books-grid');
+            try {
+                // Faz a requisição para buscar o arquivo livros.json
+                const response = await fetch('livros.json');
+                if (!response.ok) throw new Error('Não foi possível carregar o arquivo livros.json');
+                
+                allBooks = await response.json();
+                renderBooks(allBooks); // Renderiza os livros na tela
+            } catch (error) {
+                console.error(error);
+                grid.innerHTML = `<div class="no-results" style="color: #dc3545;">Erro ao carregar a lista de livros. Certifique-se de que 'livros.json' está na mesma pasta.</div>`;
+            }
+        }
+
+        // Função responsável por construir os elementos HTML na tela
+        function renderBooks(booksList) {
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = ''; // Limpa o grid antigo
+
+            if (booksList.length === 0) {
+                grid.innerHTML = `<div class="no-results">Nenhum livro encontrado para os termos pesquisados.</div>`;
+                return;
+            }
+
+            booksList.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+
+                card.innerHTML = `
+                    <div>
+                        <h3 class="book-title">${book.titulo}</h3>
+                        <p class="book-summary">${book.resumo}</p>
+                    </div>
+                    <a href="${book.linkDownload}" target="_blank" download class="download-btn">
+                         Baixar Material
+                    </a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Função da barra de pesquisa em tempo real
+        function filterBooks() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            
+            // Filtra os livros verificando o título ou o resumo
+            const filtered = allBooks.filter(book => {
+                return book.titulo.toLowerCase().includes(query) || 
+                       book.resumo.toLowerCase().includes(query);
+            });
+
+            renderBooks(filtered);
+        }
+
+        // Inicia o carregamento ao abrir a página
+        window.onload = loadBooks;
+    </script>
+</body>
+
+</html>
